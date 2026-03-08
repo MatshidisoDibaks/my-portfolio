@@ -1,52 +1,73 @@
 <template>
   <div class="content">
-    <nav>
-      <a href="/">Homepage</a>
-      <a href="/projects">Projects</a>
-      <a href="/contact">Contact-Me</a>
-    </nav>
-
     <h1>Get In Touch</h1>
 
-    <form 
-      method="POST" 
-      data-netlify="true"
-      name="contact"
-      netlify-honeypot="bot-field"
-      @submit.prevent="handleSubmit"
-      class="contact-form"
-    >
-      <!-- Hidden inputs required for Netlify Forms -->
-      <input type="hidden" name="form-name" value="contact" />
-      <p class="hidden">
-        <label>
-          Don't fill this out if you're human: <input name="bot-field" />
-        </label>
-      </p>
+    <div class="contact-container">
+      <transition name="fade">
+        <div v-if="showWarning" class="warning-popup">
+          ⚠️ Please fill in all the required fields!
+        </div>
+      </transition>
 
-      <div class="form-group">
-        <label for="name">Name:</label>
-        <input type="text" id="name" name="name" required v-model="formData.name" />
-      </div>
+      <section class="contact-info">
+        <h3>Our Contact Details</h3>
+        <p>I am an aspiring digital media creator. If my work has inspired you and would like to file in a request (or anything else), I am available during standard South African business hours (08:00 - 17:00 SAST, Monday to Friday) for general inquiries.</p>
 
-      <div class="form-group">
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" required v-model="formData.email" />
-      </div>
+        <div class="contact-details-grid">
+          <address class="contact-card">
+            <h4>Physical Address</h4>
+            <p>123 Travel House</p>
+            <p>Sandton Drive </p>
+            <p>Johannesburg</p>
+            <p>2196</p>
+          </address>
+          <div class="contact-card">
+            <h4>General Inquiries</h4>
+            <p>Email: matshidisoProjects@gmail.com</p>
+          </div>
+        </div>
+      </section>
 
-      <div class="form-group">
-        <label for="message">Message:</label>
-        <textarea id="message" name="message" rows="5" required v-model="formData.message"></textarea>
-      </div>
+      <form 
+        name="contact"
+        method="POST"
+        @submit.prevent="handleSubmit"
+        class="contact-form"
+      >
+        <input type="hidden" name="form-name" value="contact" />
+        
+        <div class="form-group">
+          <label for="name">Name: <span class="pink">*</span></label>
+          <input type="text" id="name" name="name" v-model="formData.name" />
+        </div>
 
-      <button type="submit" :disabled="submitting">
-        {{ submitting ? 'Sending...' : 'Send Message' }}
-      </button>
+        <div class="form-group">
+          <label for="email">Email: <span class="pink">*</span></label>
+          <input type="email" id="email" name="email" v-model="formData.email" />
+        </div>
 
-      <div v-if="submitted" class="success-message">
-        Thank you! Your message has been sent successfully.
-      </div>
-    </form>
+        <div class="form-group">
+          <label>Preferred Contact Method: <span class="pink">*</span></label>
+          <div class="radio-options">
+            <label><input type="radio" name="contact-method" value="email" v-model="formData.contactMethod"> Email</label>
+            <label><input type="radio" name="contact-method" value="phone" v-model="formData.contactMethod"> Phone Call</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Message: <span class="pink">*</span></label>
+          <textarea id="message" name="message" v-model="formData.message" rows="5"></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" :disabled="submitting">
+          {{ submitting ? 'Sending...' : 'Send Inquiry' }}
+        </button>
+
+        <div v-if="submitted" class="success-message">
+          Thank you! Your message has been sent successfully.
+        </div>
+      </form>
+    </div>
   </div>
 </template>
 
@@ -56,41 +77,47 @@ import { ref } from 'vue'
 const formData = ref({
   name: '',
   email: '',
+  contactMethod: 'email',
   message: ''
 })
 
 const submitting = ref(false)
 const submitted = ref(false)
+const showWarning = ref(false)
 
 const handleSubmit = async () => {
+  // Manual Validation for the nyana pop-up
+  if (!formData.value.name || !formData.value.email || !formData.value.message) {
+    showWarning.value = true
+    setTimeout(() => { showWarning.value = false }, 3000)
+    return
+  }
+
   submitting.value = true
   
-  // Prepare form data for Netlify
-  const formDataToSend = new FormData()
-  formDataToSend.append('form-name', 'contact')
-  formDataToSend.append('name', formData.value.name)
-  formDataToSend.append('email', formData.value.email)
-  formDataToSend.append('message', formData.value.message)
-  
+  // This is the most reliable way to format for Netlify
+  const encode = (data) => {
+    return Object.keys(data)
+      .map(key => encodeURIComponent(key) + "=" + encodeURIComponent(data[key]))
+      .join("&")
+  }
+
   try {
-    // Submit to Netlify Forms
-    await fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(formDataToSend).toString()
+    await fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: encode({
+        "form-name": "contact",
+        ...formData.value
+      })
     })
     
-    // Show success message
     submitted.value = true
-    formData.value = { name: '', email: '', message: '' }
-    
-    // Hide success message after 5 seconds
-    setTimeout(() => {
-      submitted.value = false
-    }, 5000)
+    formData.value = { name: '', email: '', contactMethod: 'email', message: '' }
+    setTimeout(() => { submitted.value = false }, 5000)
   } catch (error) {
-    console.error('Form submission error:', error)
-    alert('Something went wrong. Please try again.')
+    console.error(error)
+    alert("Submission error. Please try again.")
   } finally {
     submitting.value = false
   }
@@ -98,92 +125,99 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped>
-.contact-form {
-  max-width: 500px;
-  margin: 0 auto;
-  padding: 20px;
-}
+h1 { 
+  text-align: center; 
+} 
 
-.form-group {
-  margin-bottom: 20px;
-  text-align: left;
-}
 
-.form-group label {
-  display: block;
-  margin-bottom: 5px;
+.warning-popup {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #fff0f3;
+  color: #d87093;
+  padding: 12px 20px;
+  border: 2px solid #ffd1dc;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  z-index: 1000;
   font-weight: bold;
 }
 
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
+.fade-enter-active, .fade-leave-active { transition: opacity 0.5s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+.contact-container{ max-width: 800px;
+  margin: 0 auto; 
+  padding: 20px; 
 }
 
-.form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: #4a90e2;
-  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+.contact-info{ text-align: left; 
+  background: white; 
+  padding: 20px; 
+  border: 2px solid #ffd1dc; 
+  border-radius: 15px; 
+  margin-bottom: 30px; 
+
+}
+.contact-details-grid{ 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 20px; 
+  margin-top: 15px; 
 }
 
-.hidden {
-  display: none;
+.contact-form{ 
+  background: white;
+  padding: 30px; 
+  border-radius: 15px; 
+  border: 1px solid #ffdae0; 
 }
 
-button[type="submit"] {
-  background: #4a90e2;
-  color: white;
-  padding: 12px 30px;
-  border: none;
-  border-radius: 5px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background 0.2s;
-  width: 100%;
+.form-group{ 
+  margin-bottom: 20px; 
+  text-align: left; 
+}
+.pink{ 
+  color: #d87093; 
 }
 
-button[type="submit"]:hover:not(:disabled) {
-  background: #357abd;
+.radio-options { 
+  display: flex; 
+  gap: 20px; 
+  margin-top: 
+  0px; 
 }
 
-button[type="submit"]:disabled {
-  background: #cccccc;
-  cursor: not-allowed;
+.submit-btn{ 
+  width: 100%; 
+  padding: 15px; 
+  background: #ffd1dc;
+   border: none; 
+  border-radius: 10px; 
+  font-weight: bold; 
+  cursor: pointer; 
+
 }
 
-.success-message {
-  margin-top: 20px;
-  padding: 15px;
-  background: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
-  border-radius: 4px;
-  text-align: center;
+.submit-btn:hover:not(:disabled){ 
+  background: #ffb6c1; 
 }
 
-nav {
-  margin-bottom: 40px;
-  text-align: center;
+.submit-btn:disabled{ 
+  background: #ccc; 
+  cursor: not-allowed; 
 }
 
-nav a {
-  margin: 0 15px;
-  text-decoration: none;
-  color: #333;
+.success-message{ 
+  margin-top: 20px; 
+  padding: 15px; 
+  background: #d4edda; 
+  color: #155724; 
+  border-radius: 8px; 
+  text-align: center; 
 }
 
-nav a:hover {
-  color: #4a90e2;
-}
 
-h1 {
-  text-align: center;
-  margin-bottom: 40px;
-  color: #333;
-}
 </style>

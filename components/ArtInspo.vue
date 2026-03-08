@@ -1,24 +1,21 @@
 <template>
   <div class="art-section">
-    <h3>Art Inspiration 🎨</h3>
+    <h3>Art Inspiration</h3>
     
-    <!-- Loading State -->
-    <div v-if="loading" class="loading">
+    <div v-if="loading">
       <p>Loading beautiful art...</p>
     </div>
     
-    <!-- Error State -->
-    <div v-else-if="error" class="error">
+    <div v-else-if="error">
       <p>Couldn't load art images. Please try again.</p>
-      <button @click="fetchArt" class="retry-btn">Try Again</button>
+      <button @click="fetchArt" class="btn">Try Again</button>
     </div>
     
-    <!-- Art Grid -->
     <div v-else class="art-grid">
       <div v-for="photo in photos" :key="photo.id" class="art-card">
         <img :src="photo.urls.small" :alt="photo.alt_description || 'Art image'">
         <div class="art-info">
-          <p class="photo-credit">
+          <p>
             Photo by 
             <a :href="photo.user.links.html" target="_blank">
               {{ photo.user.name }}
@@ -28,8 +25,7 @@
       </div>
     </div>
     
-    <!-- Refresh Button -->
-    <button @click="fetchArt" class="refresh-btn" :disabled="loading">
+    <button @click="fetchArt" class="btn" :disabled="loading">
       {{ loading ? 'Loading...' : '🎨 New Art' }}
     </button>
   </div>
@@ -42,7 +38,7 @@ const photos = ref([])
 const loading = ref(true)
 const error = ref(false)
 
-// 👇 PASTE YOUR UNSPLASH ACCESS KEY HERE
+// Using your provided Unsplash Access Key
 const accessKey = 'qs_0FAVq0p_ihBSGWtqC4TcBLxd0Vr6MrkerkG0wg90'
 
 const fetchArt = async () => {
@@ -51,18 +47,12 @@ const fetchArt = async () => {
   
   try {
     const response = await fetch(
-      `https://api.unsplash.com/photos/random?count=3&query=art&client_id=${accessKey}`,
-      {
-        headers: {
-          'Authorization': `Client-ID ${accessKey}`
-        }
-      }
+      `https://api.unsplash.com/photos/random?count=3&query=art&client_id=${accessKey}`
     )
     
     if (!response.ok) throw new Error('Failed to fetch')
     
     photos.value = await response.json()
-    console.log('Art loaded:', photos.value)
   } catch (err) {
     console.error('Error:', err)
     error.value = true
@@ -71,7 +61,6 @@ const fetchArt = async () => {
   }
 }
 
-// Load art when component is created
 onMounted(() => {
   fetchArt()
 })
@@ -80,107 +69,66 @@ onMounted(() => {
 <style scoped>
 .art-section {
   margin: 40px 0;
-  padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 15px;
-  color: white;
+  padding: 30px;
+  background-color: white;
+  border: 3px solid #ffd1dc; 
+  border-radius: 20px;
   text-align: center;
 }
 
-.art-section h3 {
-  font-size: 2rem;
-  margin-bottom: 20px;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-}
-
 .art-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
   margin: 20px 0;
 }
 
 .art-card {
-  background: white;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-  transition: transform 0.3s ease;
-}
-
-.art-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  background: #fffafb;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 10px;
+  width: 240px;
 }
 
 .art-card img {
   width: 100%;
-  height: 200px;
+  height: 180px;
   object-fit: cover;
+  border-radius: 8px;
+  display: block; 
+  margin: 0 auto 10px auto;
 }
 
-.art-info {
-  padding: 15px;
-  background: white;
-}
-
-.photo-credit {
-  margin: 0;
-  color: #333;
+.art-info p {
   font-size: 0.9rem;
+  color: #555;
 }
 
-.photo-credit a {
-  color: #667eea;
+.art-info a {
+  color: #d87093;
   text-decoration: none;
   font-weight: bold;
 }
 
-.photo-credit a:hover {
-  text-decoration: underline;
-}
-
-.refresh-btn {
-  background: white;
-  color: #667eea;
+.btn {
+  background-color: #ffd1dc;
+  color: #444;
   border: none;
-  padding: 12px 30px;
-  border-radius: 25px;
-  font-size: 1.1rem;
+  padding: 12px 25px;
+  border-radius: 10px;
   font-weight: bold;
   cursor: pointer;
-  margin-top: 20px;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  transition: background 0.2s;
 }
 
-.refresh-btn:hover:not(:disabled) {
-  background: #f0f0f0;
-  transform: scale(1.05);
+.btn:hover {
+  background-color: #ffb6c1;
 }
 
-.refresh-btn:disabled {
-  background: #ccc;
+.btn:disabled {
+  background-color: #eee;
   cursor: not-allowed;
-  color: #666;
-}
-
-.loading, .error {
-  padding: 40px;
-  font-size: 1.2rem;
-}
-
-.retry-btn {
-  background: #ff6b6b;
-  color: white;
-  border: none;
-  padding: 8px 20px;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.retry-btn:hover {
-  background: #ff5252;
 }
 </style>
