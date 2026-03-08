@@ -1,12 +1,12 @@
 <template>
   <div class="art-section">
-    <h3>Art Inspiration</h3>
+    <h3>Art Inspiration from Unsplash</h3>
     
     <div v-if="loading">
       <p>Loading beautiful art...</p>
     </div>
     
-    <div v-else-if="error">
+    <div v-if="error">
       <p>Couldn't load art images. Please try again.</p>
       <button @click="fetchArt" class="btn">Try Again</button>
     </div>
@@ -26,7 +26,7 @@
     </div>
     
     <button @click="fetchArt" class="btn" :disabled="loading">
-      {{ loading ? 'Loading...' : '🎨 New Art' }}
+      {{ loading ? 'Loading...' : '🎨 Click to load new art' }}
     </button>
   </div>
 </template>
