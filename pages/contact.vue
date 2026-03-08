@@ -12,7 +12,7 @@
       </transition>
 
       <section class="contact-info">
-        <h3>Our Contact Details</h3>
+        <h3>My Contact Details</h3>
         <p>I am an aspiring digital media creator. If my work has inspired you and would like to file in a request (or anything else), I am available during standard South African business hours (08:00 - 17:00 SAST, Monday to Friday) for general inquiries.</p>
 
         <div class="contact-details-grid">
