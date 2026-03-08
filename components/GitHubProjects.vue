@@ -9,24 +9,21 @@
     </div>
     
     <div v-else class="repo-grid">
-      <div v-for="repo in repos" :key="repo.id" class="repo-card">
+      <!-- Only show sims-website, filter out my-portfolio -->
+      <div v-for="repo in repos" :key="repo.id" class="repo-card" v-if="repo.name === 'sims-website'">
         <h4>{{ repo.name }}</h4>
         <p>{{ repo.description || 'No description available' }}</p>
         <div class="repo-stats">
           <span>⭐ {{ repo.stargazers_count }}</span>
-          <span>🍴 {{ repo.forks_count }}</span>
           <span>📅 {{ new Date(repo.updated_at).toLocaleDateString() }}</span>
         </div>
         
-        <!-- Two links: one for code, one for live site -->
         <div class="repo-links">
           <a :href="repo.html_url" target="_blank" class="repo-link">
             📁 View Code
           </a>
           
-          <!-- Live website link for Sims website -->
-          <a v-if="repo.name === 'sims-website'" 
-             href="https://matshidisodibaks.github.io/sims-website/" 
+          <a href="https://matshidisodibaks.github.io/sims-website/" 
              target="_blank" 
              class="live-link">
             🌐 Live Website
@@ -38,8 +35,6 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-
 const repos = ref(null)
 const loading = ref(true)
 const error = ref(false)
@@ -49,13 +44,12 @@ const username = 'MatshidisoDibaks'
 
 onMounted(async () => {
   try {
-    // Fetch your repositories, sorted by recently updated
-    const response = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=3`)
+    const response = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=5`)
     
     if (!response.ok) throw new Error('GitHub API failed')
     
     repos.value = await response.json()
-    console.log('GitHub repos:', repos.value) // For debugging
+    console.log('GitHub repos:', repos.value)
   } catch (err) {
     console.error('GitHub error:', err)
     error.value = true
@@ -86,12 +80,6 @@ onMounted(async () => {
   padding: 20px;
   background: white;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: transform 0.2s;
-}
-
-.repo-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
 .repo-stats {
@@ -100,43 +88,38 @@ onMounted(async () => {
   margin: 10px 0;
   color: #586069;
   font-size: 0.9rem;
-  flex-wrap: wrap;
 }
 
 .repo-links {
   display: flex;
   gap: 15px;
   margin-top: 15px;
-  flex-wrap: wrap;
-}
-
-.repo-link, .live-link {
-  display: inline-block;
-  padding: 8px 16px;
-  border-radius: 5px;
-  text-decoration: none;
-  font-weight: bold;
-  transition: background 0.2s;
 }
 
 .repo-link {
   background: #f0f0f0;
   color: #0366d6;
+  padding: 8px 16px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-weight: bold;
 }
 
 .repo-link:hover {
   background: #e0e0e0;
-  text-decoration: none;
 }
 
 .live-link {
   background: #2ea44f;
   color: white;
+  padding: 8px 16px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-weight: bold;
 }
 
 .live-link:hover {
   background: #2c974b;
-  text-decoration: none;
 }
 
 .loading, .error {

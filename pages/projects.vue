@@ -12,8 +12,8 @@
         <h2>The Sims4 Website </h2>
         <img src="/images/sims.png" width="40%" height="20%">
         <p> In first year I created this Sims4 Website containing many different functionalities which include multimedia, interactive media queries and even sound!</p>
-        
         <GitHubProjects />
+        
     </div>
 
     <div class="p1">
